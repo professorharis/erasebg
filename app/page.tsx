@@ -61,7 +61,7 @@ export default function Page() {
       if (run !== runRef.current) return;
       URL.revokeObjectURL(originalUrl);
       setJob(null);
-      setError("Could not remove the background. Check that the model files exist in /public/imgly, then try again.");
+      setError("Could not remove the background. Please check your connection and try again.");
     }
   }, []);
 
@@ -157,12 +157,12 @@ export default function Page() {
 
               {/* subtitle */}
               <p className={`mt-5 max-w-xl text-neutral-600 ${T.lead}`}>
-                Instantly erase the background from any photo — portraits, products, or pets. Clean cutouts in one click, right in your browser.
+                Instantly erase the background from any photo — portraits, products, or pets. Clean cutouts in one click.
               </p>
 
               {/* quick trust row */}
               <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] font-medium text-neutral-500">
-                {["No watermark", "Runs on your device", "PNG · JPG · WEBP"].map((t) => (
+                {["No watermark", "No sign-up", "PNG · JPG · WEBP"].map((t) => (
                   <li key={t} className="inline-flex items-center gap-1.5">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-blue-600" aria-hidden>
                       <path d="M20 6 9 17l-5-5" />
@@ -186,7 +186,7 @@ export default function Page() {
         <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/15" />
         <div className="mx-auto max-w-6xl px-5 text-center">
           <h2 className={T.h2}>How to use the background remover</h2>
-          <p className={`mx-auto mt-4 max-w-2xl text-white/90 ${T.lead}`}>Three steps and no sign-up. Everything runs in your browser, so your photo stays on your device.</p>
+          <p className={`mx-auto mt-4 max-w-2xl text-white/90 ${T.lead}`}>Three steps and no sign-up. Upload a photo, get a clean cutout, and download it.</p>
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {[
               { t: "1. Upload", d: "Choose a photo, drop it in, paste it from your clipboard, or load it from a link.", i: "upload" },
@@ -333,7 +333,7 @@ const FAQS: [string, string][] = [
   ["What is the best background remover?", "The best background remover finds your subject automatically and separates it from the background with clean edges, without manual selecting. This tool does exactly that and works on people, products, pets and logos."],
   ["How accurate is the background removal?", "It handles hair, fur, glasses and fine product detail well, especially when the subject stands out from the background. If a small area is missed, use the Eraser to remove it or the Restore brush to bring it back."],
   ["Is the background remover free?", "Yes. There is no sign-up, no watermark and no account needed."],
-  ["Are my photos uploaded to a server?", "No. The AI model is loaded from this site and runs inside your browser, so your image never leaves your device."],
+  ["Are my photos uploaded to a server?", "Yes. To remove the background, your photo is sent securely over HTTPS to our background-removal provider (Clipdrop) and the result is returned to you. We do not store your photos on our servers. See our Privacy Policy for details."],
   ["How do I make a background transparent?", "Upload your photo and the background is removed automatically. When you download, the image is saved as a PNG, which keeps the transparent background."],
   ["What can I do with my image after removing the background?", "You can drag and resize your cutout, switch to white or any color or gradient, use your own photo as the new background, add text with custom fonts, add shadows, resize the canvas, and fine-tune edges with the brush and eraser."],
   ["Which file formats are supported?", "You can upload JPG, PNG and WEBP images. You can download PNG (with transparency), JPG or WEBP."],
@@ -427,10 +427,10 @@ function Footer() {
   ];
   return (
     <footer className="bg-[#1a1b1e] pb-16 text-white">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-        <div>
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-5 py-12 sm:py-16 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:gap-12">
+        <div className="col-span-2 lg:col-span-1">
           <Logo dark />
-          <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-white/60">Free background removal that runs in your browser. No sign-up, no watermark.</p>
+          <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-white/60">Free background removal. No sign-up, no watermark.</p>
         </div>
         {cols.map(([h, links]) => (
           <div key={h}>

@@ -1,12 +1,13 @@
 /**
- * Background removal wrapper: faster start, better edges.
+ * Background removal.
  *
- *  - Big photos are shrunk to MAX_SIDE first (the model works at 1024px anyway), which makes
- *    decoding, mask scaling and export much faster.
- *  - WebGPU is used when the browser has it (several times faster), with an automatic CPU fallback.
- *  - The model files are cached by the browser, and warmUp() loads the model while the user is
- *    still choosing a photo.
- *  - The raw mask is cleaned by refineMatte() (see matte.ts).
+ *  1. Main path: the Clipdrop API, called through our own server route (/api/remove-bg), so the
+ *     API key never reaches the browser. Fast, and no 85MB model download for the visitor.
+ *  2. Fallback: the in-browser model (@imgly/background-removal, files in /public/imgly) is used only if
+ *     the API fails (no credits, rate limit, server error).
+ *
+ * Local path details: big photos are shrunk first, WebGPU is used when safe, the raw mask is cleaned
+ * by refineMatte() (see matte.ts).
  */
 import type { Config } from "@imgly/background-removal";
 import { refineMatte } from "./matte";
@@ -36,17 +37,22 @@ function gpuUsable(): Promise<boolean> {
 const pickDevice = async (): Promise<Device> => ((await gpuUsable()) && !gpuBroken ? "gpu" : "cpu");
 
 /* One config builder for both preload and run: the library reuses the loaded model only when they match. */
-function config(device: Device): Config {
+function config(device: Device, attempt = 0): Config {
   return {
     publicPath: `${window.location.origin}/imgly/`,
     device,
-    fetchArgs: { cache: "force-cache" },
+    // The library caches a failed model load per config, so a retry needs a different config (extra header).
+    // Chunks that already downloaded come from the browser cache, so a retry only fetches what is missing.
+    fetchArgs: attempt ? { cache: "force-cache", headers: { "x-retry": String(attempt) } } : { cache: "force-cache" },
     output: { format: "image/x-rgba8" },
   };
 }
 
-/** Start loading the AI model in the background (safe to call many times). */
-export function warmUp() {
+/** Kept so existing calls still work. The API path needs no warm-up (the local model loads only on fallback). */
+export function warmUp() {}
+
+/** Start loading the local AI model in the background (safe to call many times). */
+function warmLocal() {
   if (warming || typeof window === "undefined") return;
   warming = pickDevice().then(async (device) => {
     try {
@@ -82,16 +88,75 @@ async function decode(file: Blob): Promise<ImageBitmap | HTMLImageElement> {
 
 async function segment(input: Blob, w: number, h: number, device: Device): Promise<Uint8Array> {
   const { segmentForeground } = await import("@imgly/background-removal");
-  const raw = await segmentForeground(input, config(device));
-  const buf = new Uint8Array(await raw.arrayBuffer());
-  if (buf.length !== w * h * 4) throw new Error("Unexpected mask size");
-  const mask = new Uint8Array(w * h);
-  for (let i = 0; i < mask.length; i++) mask[i] = buf[4 * i + 3];
-  return mask;
+  let last: unknown;
+  // retry a few times: a dropped connection while downloading the model should not fail the whole job
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const raw = await segmentForeground(input, config(device, attempt));
+      const buf = new Uint8Array(await raw.arrayBuffer());
+      if (buf.length !== w * h * 4) throw new Error("Unexpected mask size");
+      const mask = new Uint8Array(w * h);
+      for (let i = 0; i < mask.length; i++) mask[i] = buf[4 * i + 3];
+      return mask;
+    } catch (e) {
+      last = e;
+      console.warn(`Background removal attempt ${attempt + 1} failed`, e);
+      await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+    }
+  }
+  throw last;
 }
 
-/** Remove the background. Returns a transparent PNG. */
+/* ───────────── Clipdrop API path ───────────── */
+
+/* Vercel functions accept request bodies up to 4.5MB, so we stay safely under that. */
+const API_MAX_BYTES = 4 * 1024 * 1024;
+
+async function removeBgApi(file: File): Promise<Blob> {
+  const bmp = await decode(file);
+  const sw = "naturalWidth" in bmp ? bmp.naturalWidth : bmp.width;
+  const sh = "naturalHeight" in bmp ? bmp.naturalHeight : bmp.height;
+  const k = Math.min(1, MAX_SIDE / Math.max(sw, sh));
+  const w = Math.max(1, Math.round(sw * k));
+  const h = Math.max(1, Math.round(sh * k));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const g = canvas.getContext("2d")!;
+  g.imageSmoothingQuality = "high";
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, w, h);
+  g.drawImage(bmp, 0, 0, w, h);
+  if ("close" in bmp) bmp.close();
+
+  // JPEG keeps the upload small; lower the quality until it fits the limit
+  let upload = await toBlob(canvas, "image/jpeg", 0.92);
+  for (let q = 0.85; upload.size > API_MAX_BYTES && q > 0.4; q -= 0.15) upload = await toBlob(canvas, "image/jpeg", q);
+  if (upload.size > API_MAX_BYTES) throw new Error("Image too large for upload");
+
+  const body = new FormData();
+  body.append("image_file", upload, "image.jpg");
+  const res = await fetch("/api/remove-bg", { method: "POST", body });
+  if (!res.ok) throw new Error(`API ${res.status}`);
+  const out = await res.blob();
+  if (!out.type.startsWith("image/")) throw new Error("API returned no image");
+  return out;
+}
+
+/** Remove the background. Returns a transparent PNG. API first, in-browser model as a fallback. */
 export async function removeBg(file: File): Promise<Blob> {
+  try {
+    return await removeBgApi(file);
+  } catch (e) {
+    console.warn("Clipdrop API failed, using the in-browser model instead", e);
+    warmLocal();
+    return removeBgLocal(file);
+  }
+}
+
+/* ───────────── In-browser model path (fallback) ───────────── */
+
+async function removeBgLocal(file: File): Promise<Blob> {
   const bmp = await decode(file);
   const sw = "naturalWidth" in bmp ? bmp.naturalWidth : bmp.width;
   const sh = "naturalHeight" in bmp ? bmp.naturalHeight : bmp.height;

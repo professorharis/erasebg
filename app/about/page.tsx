@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { PageShell, Blocks, BRAND, type PageData } from "../components/SiteShell";
 
@@ -6,7 +5,7 @@ import { PageShell, Blocks, BRAND, type PageData } from "../components/SiteShell
 
 const page: PageData = {
   title: `About ${BRAND}`,
-  lead: `${BRAND} makes background removal simple. Remove image backgrounds directly in your browser, edit your results, and download clean images without creating an account.`,
+  lead: `${BRAND} makes background removal simple. Remove image backgrounds online, edit your results, and download clean images without creating an account.`,
 
   blocks: [
     {
@@ -24,18 +23,18 @@ const page: PageData = {
       ],
     },
     {
-      h: "Designed with privacy in mind",
+      h: "Simple and respectful of your images",
       ul: [
-        "Browser-based processing. Background removal runs on your device using the AI model.",
+        "Fast AI cutouts. Your image is sent securely to our background-removal provider and the result comes straight back.",
+        "We do not keep your images. We do not save or store copies of the photos you upload.",
         "No account required. Start editing without creating an account or signing in.",
         "No watermark. Download your finished images without a branded overlay.",
-        "Your images stay on your device during background removal. They are not uploaded to our servers for processing.",
       ],
     },
     {
       h: "Made for everyday creativity",
       p: [
-        "From personal photos to professional product images, ${BRAND} is designed for a wide range of creative needs.",
+        `From personal photos to professional product images, ${BRAND} is designed for a wide range of creative needs.`,
       ],
       ul: [
         "Profile pictures and portraits",

@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { PageShell, Blocks, BRAND, type PageData } from "../components/SiteShell";
 
@@ -13,7 +12,7 @@ const page: PageData = {
     {
       h: "1. Using the service",
       p: [
-        `${BRAND} provides browser-based background removal and image editing tools. You may use the service for personal or commercial purposes, provided that your use complies with these terms and applicable laws.`,
+        `${BRAND} provides online background removal and image editing tools. You may use the service for personal or commercial purposes, provided that your use complies with these terms and applicable laws.`,
         "You are responsible for ensuring that your use of the website is lawful.",
       ],
     },
@@ -22,7 +21,8 @@ const page: PageData = {
       p: [
         "You retain ownership of the images you upload and the content you create using our tools. We do not claim ownership of your original images or edited results.",
         "You confirm that you own the rights to your images or have permission to use, edit, and process them.",
-        "Background removal is performed locally in your browser. Your images are not uploaded to our servers for this processing.",
+        "To remove a background, your image is sent securely to our background-removal provider (Clipdrop) and the result is returned to you. We do not save or keep a copy of your images. The provider processes images under its own terms and privacy policy. Please do not upload images you are not allowed to share with a third-party processing service.",
+        "If that service is temporarily unavailable, background removal may instead run locally in your browser.",
       ],
     },
     {
@@ -36,6 +36,7 @@ const page: PageData = {
         "Violate copyright, trademarks, privacy, or other legal rights.",
         "Impersonate another person or use edited images for fraud, deception, or harmful misrepresentation.",
         "Attempt to disrupt, damage, overload, or gain unauthorized access to the website.",
+        "Use scripts, bots, or other automated means to send large numbers of requests to the service.",
         "Scrape, copy, or reverse engineer the service beyond what applicable law permits.",
       ],
     },
@@ -43,7 +44,8 @@ const page: PageData = {
       h: "4. Service availability",
       p: [
         "We aim to keep the service accessible and reliable. However, we do not guarantee uninterrupted availability or error-free operation.",
-        "We reserve the right to update, modify, suspend, or discontinue features when necessary.",
+        "We reserve the right to update, modify, suspend, or discontinue features, and to limit usage to keep the service available for everyone.",
+        "Background removal relies on a third-party provider, so availability and processing times may depend on that provider.",
       ],
     },
     {
