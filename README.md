@@ -1,36 +1,130 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EraseBG — AI Background Remover
+
+EraseBG is a web-based application that uses the **Clipdrop API** to remove backgrounds from images with AI-powered image processing.
+
+It provides a simple and user-friendly experience for uploading images, removing backgrounds, previewing results, and downloading processed images.
+
+**Live Demo:** https://erasebg-web.vercel.app/
+
+**GitHub Repository:** https://github.com/professorharis/erasebg
+
+## Features
+
+- **AI Background Removal** — Remove image backgrounds using the Clipdrop API.
+- **Image Upload** — Upload images from your device.
+- **Image Editor** — Work with processed images through the built-in editor.
+- **Before & After Preview** — Compare original and processed images.
+- **Download Images** — Save background-removed images.
+- **Sample Images** — Explore example images.
+- **Responsive Interface** — Designed for desktop and mobile devices.
+- **Privacy & Terms** — Dedicated privacy policy and terms pages.
+
+## Technology Stack
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Clipdrop API — AI background removal
+- Vercel — Deployment
+
+## Project Structure
+
+```text
+EraseBG/
+├── app/
+│   ├── about/
+│   ├── api/
+│   │   └── remove-bg/
+│   │       └── route.ts
+│   ├── contact/
+│   ├── privacy/
+│   ├── terms/
+│   ├── favicon.ico
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+├── components/
+│   ├── ContactForm.tsx
+│   ├── Editor.tsx
+│   └── SiteShell.tsx
+├── lib/
+│   ├── matte.ts
+│   └── removeBg.ts
+├── public/
+│   └── samples/
+├── package.json
+└── README.md
+```
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+- Clipdrop API key
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/professorharis/erasebg.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd EraseBG
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+### Environment Variables
+
+Create a `.env.local` file in the root directory and configure your Clipdrop API key using the environment variable name expected by your application.
+
+Never expose API keys in frontend code or commit `.env.local` to GitHub.
+
+### Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Production Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+```
 
-## Learn More
+Start the production server:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run start
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+EraseBG is deployed using [Vercel](https://vercel.com/).
 
-## Deploy on Vercel
+For your own deployment, connect the GitHub repository to Vercel and configure the required environment variables.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Developer
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Muhammad Haris**
+
+Computer Science Applicant  
+AI-Assisted Project Builder
+
+## License
+
+This project is presented for educational and portfolio purposes. No open-source reuse license is granted unless a separate license is added.
