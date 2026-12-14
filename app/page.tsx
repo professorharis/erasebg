@@ -145,13 +145,11 @@ export default function Page() {
         <div className="mx-auto max-w-7xl px-5 pb-16 pt-10 lg:pt-16">
           <div className="grid gap-12 lg:grid-cols-[1.05fr_1fr] lg:items-start lg:gap-16">
             <div>
-             
               {/* headline */}
               <h1 className={`mt-5 ${T.h1}`}>
                 Remove image background {" "}
                 <span className="relative inline-block">
                   <span className="relative z-10 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">free</span>
-              
                 </span>
               </h1>
 
@@ -244,17 +242,11 @@ export default function Page() {
               Export a clean transparent PNG ready to drop onto any backdrop, or swap in solid studio colors and custom photos directly inside the workspace.
             </p>
           </div>
-          <div className={`relative overflow-hidden rounded-3xl bg-white ring-1 ring-neutral-200 ${checker}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/showcase/photo.png" loading="lazy" decoding="async" alt="Photo background removed example" onError={(e) => (e.currentTarget.style.opacity = "0")} className="block h-auto w-full" />
-          </div>
+          <CheckerImage src="/showcase/photo.png" alt="Photo background removed example" />
         </div>
 
         <div className="mt-24 grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          <div className={`relative order-2 overflow-hidden rounded-3xl bg-white ring-1 ring-neutral-200 lg:order-1 ${checker}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/showcase/product.png" loading="lazy" decoding="async" alt="Product background removed example" onError={(e) => (e.currentTarget.style.opacity = "0")} className="block h-auto w-full" />
-          </div>
+          <CheckerImage src="/showcase/product.png" alt="Product background removed example" className="order-2 lg:order-1" />
           <div className="order-1 lg:order-2">
             <h3 className={T.h3}>Remove the background from product images</h3>
             <p className={`mt-5 text-neutral-600 ${T.showcaseBody}`}>
@@ -517,19 +509,45 @@ function UploadCard({ onFile, onUrl, error }: { onFile: (f: File) => void; onUrl
   );
 }
 
+/* ═══════════════════════ IMAGE LOADING ═══════════════════════ */
+
+/* Tracks whether an image has fully loaded, so the checker never shows before the image does */
+function useImageLoaded() {
+  const [loaded, setLoaded] = useState(false);
+  // A cached image can finish before React attaches onLoad, so check it here too
+  const ref = useCallback((img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+  }, []);
+  return { loaded, ref, onLoad: () => setLoaded(true) };
+}
+
+function CheckerImage({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
+  const { loaded, ref, onLoad } = useImageLoaded();
+  return (
+    <div className={`relative overflow-hidden rounded-3xl bg-white ${loaded ? `ring-1 ring-neutral-200 ${checker}` : ""} ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img ref={ref} src={src} alt={alt} loading="lazy" decoding="async" onLoad={onLoad} className={`block h-auto w-full ${loaded ? "opacity-100" : "opacity-0"}`} />
+    </div>
+  );
+}
+
 /* ═══════════════════════ BEFORE / AFTER ═══════════════════════ */
 
 function Compare() {
   const [pos, setPos] = useState(50);
+  const after = useImageLoaded();
+  const before = useImageLoaded();
+  const ready = after.loaded && before.loaded;
+
   return (
-    <div className="relative mx-auto w-full select-none overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-neutral-200">
-      <div className={`relative w-full bg-white ${checker}`}>
+    <div className={`relative mx-auto w-full select-none overflow-hidden rounded-3xl bg-white transition-opacity ${ready ? "opacity-100 shadow-2xl ring-1 ring-neutral-200" : "opacity-0"}`}>
+      <div className={`relative w-full bg-white ${ready ? checker : ""}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/demo/after.png" loading="lazy" decoding="async" alt="Background removed" onError={(e) => (e.currentTarget.style.opacity = "0")} className="block h-auto max-h-[580px] w-full object-contain" />
+        <img ref={after.ref} onLoad={after.onLoad} src="/demo/after.png" loading="lazy" decoding="async" alt="Background removed" className="block h-auto max-h-[580px] w-full object-contain" />
       </div>
       <div className="absolute inset-0 flex items-center justify-center" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/demo/before.jpg" loading="lazy" decoding="async" alt="Original photo" onError={(e) => (e.currentTarget.style.opacity = "0")} className="h-full w-full object-contain" />
+        <img ref={before.ref} onLoad={before.onLoad} src="/demo/before.jpg" loading="lazy" decoding="async" alt="Original photo" className="h-full w-full object-contain" />
       </div>
       <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow" style={{ left: `${pos}%` }}>
         <span className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-base font-bold text-blue-600 shadow-lg">⇆</span>
